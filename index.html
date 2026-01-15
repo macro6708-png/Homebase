@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fire Hub</title>
+
+  <style>
+    :root{
+      --bg:#f7f8fb;
+      --card:#ffffff;
+      --text:#111827;
+      --muted:#6b7280;
+      --shadow-soft:0 18px 45px rgba(15,23,42,.12);
+      --radius-card:26px;
+
+      --p-email:#ffe1ec;
+      --p-active:#dffbe4;
+      --p-certs:#dfeeff;
+      --p-notes:#f0e4ff;
+      --p-files:#fff3cf;
+
+      --icon-bg:#ffffff;
+
+      --locker-border:#e5e7eb;
+      --locker-accent:#3b82f6;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0;}
+
+    body{
+      min-height:100vh;
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:
+        radial-gradient(circle at top left,#e2f3ff 0,#f7f8fb 45%,#f7f8fb 100%);
+      color:var(--text);
+      padding:24px;
+    }
+
+    .hub-shell{
+      max-width:1180px;
+      margin:0 auto 48px;
+    }
+
+    header.hub-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:22px;
+    }
+
+    .hub-title-wrap{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .hub-pill{
+      padding:4px 10px;
+      border-radius:999px;
+      background:#111827;
+      color:#f9fafb;
+      font-size:.8rem;
+    }
+
+    .hub-title{
+      font-size:1.55rem;
+      font-weight:700;
+      letter-spacing:.02em;
+    }
+
+    main{
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+    }
+
+    .grid-top{
+      display:grid;
+      grid-template-columns: minmax(0,1.1fr) minmax(0,1.1fr);
+      gap:18px;
+    }
+
+    .hub-card{
+      border-radius:var(--radius-card);
+      box-shadow:var(--shadow-soft);
+      padding:18px 20px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .hub-card-inner{
+      display:flex;
+      align-items:flex-start;
+      gap:14px;
+    }
+
+    .hub-card.link-card{
+      text-decoration:none;
+      color:inherit;
+      display:block;
+    }
+
+    .hub-card-icon{
+      width:46px;
+      height:46px;
+      border-radius:18px;
+      background:var(--icon-bg);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:1.4rem;
+      box-shadow:0 10px 24px rgba(15,23,42,.18);
+      flex-shrink:0;
+    }
+
+    .hub-card-content{
+      flex:1;
+    }
+
+    .hub-card-title{
+      font-size:1.05rem;
+      font-weight:600;
+      margin-bottom:2px;
+    }
+
+    .hub-card-desc{
+      font-size:.83rem;
+      color:var(--muted);
+    }
+
+    .card-email{
+      background:linear-gradient(135deg,var(--p-email),#ffeaf3);
+    }
+    .card-active{
+      background:linear-gradient(135deg,var(--p-active),#e3ffe9);
+    }
+    .card-certs{
+      background:linear-gradient(135deg,var(--p-certs),#e7f1ff);
+    }
+    .card-files{
+      background:linear-gradient(135deg,var(--p-files),#fff7da);
+    }
+
+    .hub-card.link-card:hover{
+      box-shadow:0 22px 50px rgba(15,23,42,.18);
+      transform:translateY(-1px);
+      transition:box-shadow .12s ease,transform .12s ease;
+    }
+
+    .notes-box{
+      width:100%;
+      min-height:140px;
+      padding:10px 12px;
+      border-radius:18px;
+      border:1px solid #dadbef;
+      background:rgba(255,255,255,.96);
+      font-size:.88rem;
+      line-height:1.45;
+      resize:vertical;
+      outline:none;
+      font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+      box-shadow:inset 0 1px 2px rgba(15,23,42,.08);
+    }
+
+    .hub-notes-card{
+      margin-top:8px;
+      background:linear-gradient(135deg,#f5e7ff,#f1f4ff);
+      border-radius:var(--radius-card);
+      box-shadow:var(--shadow-soft);
+      padding:18px 20px 20px;
+    }
+
+    .hub-notes-header{
+      margin-bottom:8px;
+    }
+    .hub-notes-title{
+      font-size:1.05rem;
+      font-weight:600;
+      margin-bottom:2px;
+    }
+    .hub-notes-sub{
+      font-size:.8rem;
+      color:var(--muted);
+    }
+
+    .hub-notes-grid{
+      display:grid;
+      grid-template-columns: minmax(0,1.1fr) minmax(0,1.1fr);
+      gap:14px;
+      margin-top:10px;
+    }
+
+    /* full-width bottom notes block */
+    .notes-block-full{
+      grid-column:1 / -1;
+    }
+
+    .notes-label{
+      font-size:.8rem;
+      font-weight:600;
+      letter-spacing:.03em;
+      margin-bottom:6px;
+    }
+
+    .notes-footer{
+      margin-top:6px;
+      font-size:.75rem;
+      color:var(--muted);
+    }
+
+    .files-card-wrapper{
+      margin-top:6px;
+    }
+
+    .files-card-desc{
+      margin-top:4px;
+      font-size:.82rem;
+      color:var(--muted);
+    }
+
+    /* Files Locker drag/drop + list */
+
+    .locker-top-row{
+      margin-top:8px;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      flex-wrap:wrap;
+    }
+
+    .drop-zone{
+      flex:1;
+      min-height:90px;
+      border-radius:18px;
+      border:2px dashed var(--locker-border);
+      background:rgba(255,255,255,.85);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      padding:10px;
+      text-align:center;
+      font-size:.85rem;
+      color:var(--muted);
+      transition:border-color .12s ease, background .12s ease, box-shadow .12s ease;
+    }
+
+    .drop-zone.dragover{
+      border-color:var(--locker-accent);
+      background:#eff6ff;
+      box-shadow:0 0 0 2px rgba(59,130,246,.3);
+      color:#1d4ed8;
+    }
+
+    .drop-zone strong{
+      font-size:.9rem;
+      color:#111827;
+    }
+
+    .browse-btn{
+      margin-top:6px;
+      border:none;
+      border-radius:999px;
+      padding:6px 12px;
+      font-size:.8rem;
+      background:var(--locker-accent);
+      color:#eff6ff;
+      cursor:pointer;
+      box-shadow:0 8px 18px rgba(37,99,235,.35);
+    }
+
+    .locker-actions{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      font-size:.78rem;
+      color:var(--muted);
+    }
+
+    .small-action-btn{
+      border:none;
+      border-radius:999px;
+      padding:5px 11px;
+      font-size:.78rem;
+      cursor:pointer;
+      background:#ffffff;
+      box-shadow:0 6px 14px rgba(15,23,42,.15);
+    }
+
+    .small-action-btn.danger{
+      background:#fee2e2;
+    }
+
+    .locker-status{
+      margin-top:6px;
+      font-size:.75rem;
+      color:var(--muted);
+    }
+
+    .locker-table-wrap{
+      margin-top:10px;
+      border-radius:18px;
+      overflow:hidden;
+      border:1px solid #e5e7eb;
+      background:#f9fafb;
+    }
+
+    table.locker-table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:.82rem;
+    }
+
+    .locker-table thead{
+      background:#e5e7fb;
+    }
+
+    .locker-table th,
+    .locker-table td{
+      padding:7px 9px;
+      border-bottom:1px solid #e5e7eb;
+      text-align:left;
+      vertical-align:middle;
+    }
+
+    .locker-table th{
+      font-weight:600;
+      font-size:.78rem;
+      color:#374151;
+    }
+
+    .locker-table tbody tr:nth-child(odd){
+      background:#fdfbff;
+    }
+    .locker-table tbody tr:nth-child(even){
+      background:#f5f7ff;
+    }
+
+    .locker-file-name{
+      max-width:260px;
+      word-break:break-all;
+    }
+
+    .locker-actions-cell{
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+    }
+
+    .locker-btn{
+      border:none;
+      border-radius:999px;
+      padding:3px 9px;
+      font-size:.74rem;
+      cursor:pointer;
+      background:#ffffff;
+      box-shadow:0 3px 8px rgba(15,23,42,.16);
+    }
+
+    .locker-btn.open{
+      background:#e0f2fe;
+    }
+    .locker-btn.delete{
+      background:#fee2e2;
+    }
+
+    @media (max-width:900px){
+      body{padding:16px;}
+      .grid-top{grid-template-columns:minmax(0,1fr);}
+      .hub-notes-grid{grid-template-columns:minmax(0,1fr);}
+    }
+
+    @media (max-width:600px){
+      header.hub-header{
+        flex-direction:column;
+        align-items:flex-start;
+        gap:8px;
+      }
+      .hub-card-inner{
+        flex-direction:row;
+      }
+      .locker-table-wrap{
+        overflow-x:auto;
+      }
+      .locker-table{
+        min-width:600px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="hub-shell">
+    <header class="hub-header">
+      <div class="hub-title-wrap">
+        <div class="hub-pill">Fire Prevention</div>
+        <div class="hub-title">Hub</div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Top grid: Email Due Dates + Active Units -->
+      <section class="grid-top">
+        <!-- Email Due Dates -->
+        <a
+          class="hub-card card-email link-card"
+          href="https://docs.google.com/spreadsheets/d/1nO4qVZmLbHSqodWH7Vj2a8Q38XaVY2GlqqNI4Lm0aCU/edit?pli=1&gid=0#gid=0"
+          target="_blank"
+        >
+          <div class="hub-card-inner">
+            <div class="hub-card-icon">📅</div>
+            <div class="hub-card-content">
+              <div class="hub-card-title">Email Due Dates</div>
+              <div class="hub-card-desc">Open your daily-reminder sheet.</div>
+            </div>
+          </div>
+        </a>
+
+        <!-- Active Units Directory (UPDATED TO v2) -->
+        <a
+          class="hub-card card-active link-card"
+          href="https://peppy-kitten-585295.netlify.app/"
+          target="_blank"
+        >
+          <div class="hub-card-inner">
+            <div class="hub-card-icon">📋</div>
+            <div class="hub-card-content">
+              <div class="hub-card-title">Active Units Directory</div>
+              <div class="hub-card-desc">Business names, Local IDs, and addresses.</div>
+            </div>
+          </div>
+        </a>
+      </section>
+
+      <!-- Certificates Pending Payment (INLINE NOTES) -->
+      <section>
+        <div class="hub-card card-certs">
+          <div class="hub-card-inner">
+            <div class="hub-card-icon">🧾</div>
+            <div class="hub-card-content">
+              <div class="hub-card-title">Certificates Pending Payment</div>
+              <div class="hub-card-desc">
+                Track inspections where certs are waiting on payment.
+              </div>
+
+              <div style="margin-top:8px;margin-bottom:6px;font-size:.8rem;">
+                <a href="#" style="text-decoration:none;">
+                  🔗 (Optional) Link a certificates sheet here
+                </a>
+              </div>
+
+              <!-- INLINE NOTEBOOK AREA -->
+              <div style="margin-top:4px;">
+                <textarea
+                  id="certsNotes"
+                  class="notes-box"
+                  placeholder="Type pending-payment notes or a list here (business name, amount, date sent, etc.)..."
+                ></textarea>
+              </div>
+              <div id="certsNotesStatus"
+                style="margin-top:4px;font-size:.75rem;color:var(--muted);">
+                All changes saved.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Hub Notes (2-on-top + full-width bottom, autosave) -->
+      <section class="hub-notes-card">
+        <div class="hub-notes-header">
+          <div class="hub-notes-title">Hub Notes</div>
+          <div class="hub-notes-sub">Type directly in these boxes. Autosaves on this device.</div>
+        </div>
+
+        <div class="hub-notes-grid">
+          <div>
+            <div class="notes-label">COMPLETED INSPECTIONS – REPORTS NEEDED</div>
+            <textarea
+              id="notesCompleted"
+              class="notes-box"
+              placeholder="Example:&#10;Manahawkin Jeep FA – Feb 2026&#10;Public Storage – All reports due in Jan&#10;..."
+            ></textarea>
+          </div>
+          <div>
+            <div class="notes-label">EXTENSIONS</div>
+            <textarea
+              id="notesExtensions"
+              class="notes-box"
+              placeholder="Example:&#10;Surety – 1/2/2026&#10;Maxwell – 12/30/2025&#10;Jetty – waiting on FA install&#10;..."
+            ></textarea>
+          </div>
+
+          <div class="notes-block-full">
+            <div class="notes-label">GENERAL NOTES</div>
+            <textarea
+              id="notesGeneral"
+              class="notes-box"
+              placeholder="General hub notes, reminders, to-dos, etc..."
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="notes-footer">
+          Note: all notes are stored only in this browser using local storage.
+        </div>
+      </section>
+
+      <!-- Files Locker (DRAG & DROP + LIST) -->
+      <section class="files-card-wrapper">
+        <div class="hub-card card-files">
+          <div class="hub-card-inner">
+            <div class="hub-card-icon">📁</div>
+            <div class="hub-card-content">
+              <div class="hub-card-title">Files Locker</div>
+              <div class="files-card-desc">
+                Drag PDFs, reports, and other files onto this box. They’re stored locally in your browser (IndexedDB).
+              </div>
+
+              <div class="locker-top-row">
+                <div id="dropZone" class="drop-zone">
+                  <div><strong>Drag &amp; drop files here</strong></div>
+                  <div>PDFs, images, and other reports.</div>
+                  <button type="button" id="browseBtn" class="browse-btn">Browse files</button>
+                  <input id="fileInput" type="file" multiple style="display:none;" />
+                </div>
+                <div class="locker-actions">
+                  <button type="button" id="clearAllBtn" class="small-action-btn danger">
+                    Clear All Files
+                  </button>
+                  <div class="hint-text" style="font-size:.75rem;">
+                    Newest files appear at the top.
+                  </div>
+                </div>
+              </div>
+
+              <div id="lockerStatus" class="locker-status">
+                No files stored yet.
+              </div>
+
+              <div class="locker-table-wrap" id="lockerTableWrap" style="display:none;">
+                <table class="locker-table">
+                  <thead>
+                    <tr>
+                      <th style="width:45%;">File Name</th>
+                      <th style="width:20%;">Type</th>
+                      <th style="width:20%;">Added</th>
+                      <th style="width:15%;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lockerBody">
+                    <!-- rows injected here -->
+                  </tbody>
+                </table>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // --- Simple autosave for the text areas (certs + hub notes) using localStorage ---
+    (function(){
+      function setupAutosave(textareaId, storageKey, statusId){
+        const area = document.getElementById(textareaId);
+        if(!area) return;
+        const status = statusId ? document.getElementById(statusId) : null;
+
+        const existing = localStorage.getItem(storageKey);
+        if(existing !== null){
+          area.value = existing;
+        }
+
+        let timer = null;
+
+        function setStatus(msg){
+          if(status) status.textContent = msg;
+        }
+
+        area.addEventListener("input", () => {
+          setStatus && setStatus("Saving…");
+          if(timer) clearTimeout(timer);
+          timer = setTimeout(() => {
+            try{
+              localStorage.setItem(storageKey, area.value);
+              setStatus && setStatus("All changes saved.");
+            }catch(err){
+              console.warn("Save failed", err);
+              setStatus && setStatus("Save failed.");
+            }
+          }, 350);
+        });
+
+        setStatus && setStatus("All changes saved.");
+      }
+
+      setupAutosave("notesCompleted",  "fp_notes_completed_v2");
+      setupAutosave("notesExtensions", "fp_notes_extensions_v2");
+      setupAutosave("notesGeneral",    "fp_notes_general_v1");
+      setupAutosave("certsNotes",      "fp_certs_pending_notes_v1","certsNotesStatus");
+    })();
+
+
+    // --- Files Locker: drag & drop + IndexedDB file storage ---
+    (function(){
+      const DB_NAME = "fire_hub_files_locker_db";
+      const DB_VERSION = 1;
+      const STORE_NAME = "files";
+
+      const dropZone = document.getElementById("dropZone");
+      const browseBtn = document.getElementById("browseBtn");
+      const fileInput = document.getElementById("fileInput");
+      const clearAllBtn = document.getElementById("clearAllBtn");
+      const lockerStatus = document.getElementById("lockerStatus");
+      const lockerBody = document.getElementById("lockerBody");
+      const lockerTableWrap = document.getElementById("lockerTableWrap");
+
+      let db = null;
+
+      function openDb(){
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open(DB_NAME, DB_VERSION);
+          request.onerror = (event) => {
+            console.error("IndexedDB open error", event.target.error);
+            reject(event.target.error);
+          };
+          request.onupgradeneeded = (event) => {
+            const db = event.target.result;
+            if(!db.objectStoreNames.contains(STORE_NAME)){
+              const store = db.createObjectStore(STORE_NAME, { keyPath: "id", autoIncrement: true });
+              store.createIndex("addedAt", "addedAt", { unique:false });
+            }
+          };
+          request.onsuccess = (event) => {
+            db = event.target.result;
+            resolve(db);
+          };
+        });
+      }
+
+      function addFileRecord(file){
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = (e) => {
+            console.error("FileReader error", e);
+            reject(e);
+          };
+          reader.onload = (e) => {
+            const arrayBuffer = e.target.result;
+            const tx = db.transaction([STORE_NAME], "readwrite");
+            const store = tx.objectStore(STORE_NAME);
+            const data = {
+              name: file.name,
+              type: file.type || "application/octet-stream",
+              addedAt: new Date().toISOString(),
+              blob: arrayBuffer
+            };
+            const req = store.add(data);
+            req.onerror = (ev) => {
+              console.error("add error", ev.target.error);
+              reject(ev.target.error);
+            };
+            req.onsuccess = () => {
+              resolve();
+            };
+          };
+          reader.readAsArrayBuffer(file);
+        });
+      }
+
+      function getAllFiles(){
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction([STORE_NAME], "readonly");
+          const store = tx.objectStore(STORE_NAME);
+          const files = [];
+          const req = store.openCursor();
+          req.onerror = (ev) => {
+            console.error("cursor error", ev.target.error);
+            reject(ev.target.error);
+          };
+          req.onsuccess = (ev) => {
+            const cursor = ev.target.result;
+            if(cursor){
+              files.push(cursor.value);
+              cursor.continue();
+            }else{
+              resolve(files);
+            }
+          };
+        });
+      }
+
+      function deleteFile(id){
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction([STORE_NAME], "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.delete(id);
+          req.onerror = (ev) => {
+            console.error("delete error", ev.target.error);
+            reject(ev.target.error);
+          };
+          req.onsuccess = () => resolve();
+        });
+      }
+
+      function clearAllFiles(){
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction([STORE_NAME], "readwrite");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.clear();
+          req.onerror = (ev) => {
+            console.error("clear error", ev.target.error);
+            reject(ev.target.error);
+          };
+          req.onsuccess = () => resolve();
+        });
+      }
+
+      function renderFiles(files){
+        lockerBody.innerHTML = "";
+        if(!files || files.length === 0){
+          lockerTableWrap.style.display = "none";
+          lockerStatus.textContent = "No files stored yet.";
+          return;
+        }
+
+        // newest first
+        files.sort((a,b) => (b.addedAt || "").localeCompare(a.addedAt || ""));
+
+        files.forEach(file => {
+          const tr = document.createElement("tr");
+
+          const date = file.addedAt ? new Date(file.addedAt) : null;
+          const dateStr = date ? date.toLocaleDateString() : "";
+
+          tr.innerHTML = `
+            <td class="locker-file-name">${file.name || ""}</td>
+            <td>${file.type || ""}</td>
+            <td>${dateStr}</td>
+            <td>
+              <div class="locker-actions-cell">
+                <button class="locker-btn open" data-open="${file.id}">Open</button>
+                <button class="locker-btn delete" data-delete="${file.id}">Delete</button>
+              </div>
+            </td>
+          `;
+          lockerBody.appendChild(tr);
+        });
+
+        lockerTableWrap.style.display = "block";
+        lockerStatus.textContent = files.length + " file(s) stored.";
+      }
+
+      function reloadFiles(){
+        getAllFiles().then(renderFiles).catch(err => {
+          console.error("load files error", err);
+          lockerStatus.textContent = "Error loading files.";
+        });
+      }
+
+      function handleFilesSelected(fileList){
+        if(!fileList || fileList.length === 0) return;
+        lockerStatus.textContent = "Saving files…";
+        const filesArray = Array.from(fileList);
+        (async () => {
+          for(const file of filesArray){
+            try{
+              await addFileRecord(file);
+            }catch(e){
+              console.error("Failed to add file", e);
+            }
+          }
+          reloadFiles();
+        })();
+      }
+
+      function setupDragAndDrop(){
+        ["dragenter","dragover"].forEach(evtName => {
+          dropZone.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropZone.classList.add("dragover");
+          });
+        });
+
+        ["dragleave","drop"].forEach(evtName => {
+          dropZone.addEventListener(evtName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dropZone.classList.remove("dragover");
+          });
+        });
+
+        dropZone.addEventListener("drop", (e) => {
+          const dt = e.dataTransfer;
+          if(dt && dt.files && dt.files.length){
+            handleFilesSelected(dt.files);
+          }
+        });
+
+        browseBtn.addEventListener("click", () => {
+          fileInput.click();
+        });
+
+        fileInput.addEventListener("change", () => {
+          handleFilesSelected(fileInput.files);
+          fileInput.value = "";
+        });
+      }
+
+      function setupRowActions(){
+        lockerBody.addEventListener("click", (e) => {
+          const openBtn = e.target.closest("[data-open]");
+          const delBtn = e.target.closest("[data-delete]");
+
+          if(openBtn){
+            const id = Number(openBtn.getAttribute("data-open"));
+            openFileById(id);
+          }else if(delBtn){
+            const id = Number(delBtn.getAttribute("data-delete"));
+            deleteFile(id).then(() => {
+              reloadFiles();
+            }).catch(err => {
+              console.error("delete error", err);
+              lockerStatus.textContent = "Error deleting file.";
+            });
+          }
+        });
+
+        clearAllBtn.addEventListener("click", () => {
+          clearAllFiles().then(() => {
+            reloadFiles();
+          }).catch(err => {
+            console.error("clear all error", err);
+            lockerStatus.textContent = "Error clearing files.";
+          });
+        });
+      }
+
+      function openFileById(id){
+        const tx = db.transaction([STORE_NAME], "readonly");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.get(id);
+        req.onerror = (ev) => {
+          console.error("get error", ev.target.error);
+          lockerStatus.textContent = "Error opening file.";
+        };
+        req.onsuccess = (ev) => {
+          const record = ev.target.result;
+          if(!record){
+            lockerStatus.textContent = "File not found.";
+            return;
+          }
+          const blob = new Blob([record.blob], { type: record.type || "application/octet-stream" });
+          const url = URL.createObjectURL(blob);
+          window.open(url,"_blank");
+          setTimeout(() => URL.revokeObjectURL(url), 60 * 1000);
+        };
+      }
+
+      openDb()
+        .then(() => {
+          setupDragAndDrop();
+          setupRowActions();
+          reloadFiles();
+        })
+        .catch(err => {
+          console.error("DB init error", err);
+          lockerStatus.textContent = "Files Locker not available (IndexedDB error).";
+        });
+    })();
+  </script>
+</body>
+</html>
